@@ -269,8 +269,8 @@ app.MapControllers();
 
 app.MapHealthChecks("/health").DisableRateLimiting();
 
-// Public legal pages linked from the App Store / Play Store listings and from the app:
-// privacy policy and account deletion instructions (wwwroot/legal, plain HTML).
+// Public pages linked from the App Store / Play Store listings and from the app:
+// privacy policy, account deletion instructions and support (wwwroot/legal, plain HTML).
 string legalPagesPath = Path.Combine(app.Environment.WebRootPath, "legal");
 
 app.MapGet("/privatnost", () =>
@@ -280,6 +280,12 @@ app.MapGet("/privatnost", () =>
 
 app.MapGet("/brisanje-naloga", () =>
         Results.File(Path.Combine(legalPagesPath, "brisanje-naloga.html"), "text/html; charset=utf-8"))
+    .AllowAnonymous()
+    .ExcludeFromDescription();
+
+// App Store "Support URL": contact details and frequently asked questions.
+app.MapGet("/podrska", () =>
+        Results.File(Path.Combine(legalPagesPath, "podrska.html"), "text/html; charset=utf-8"))
     .AllowAnonymous()
     .ExcludeFromDescription();
 
