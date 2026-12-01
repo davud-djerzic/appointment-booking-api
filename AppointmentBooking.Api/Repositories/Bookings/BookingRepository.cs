@@ -1196,9 +1196,10 @@ namespace AppointmentBooking.Api.Repositories.Bookings
                     ua.first_name,
                     ua.last_name
                 HAVING COUNT(DISTINCT es.service_id) = @ServiceCount
+                -- Order of joining the salon: the app books with the first employee,
+                -- so the original barber stays first when another employee is added.
                 ORDER BY
-                    ua.first_name,
-                    ua.last_name;
+                    e.id;
                 """;
 
             await using NpgsqlConnection connection =

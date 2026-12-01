@@ -156,7 +156,8 @@ namespace AppointmentBooking.Api.Repositories.EmployeeServices
                     AND es.is_active = TRUE
                     AND e.is_active = TRUE
                     AND ua.is_active = TRUE
-                ORDER BY ua.first_name, ua.last_name;
+                -- Order of joining the salon (quick availability uses the first employee).
+                ORDER BY e.id;
                 """;
 
             await using NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);
