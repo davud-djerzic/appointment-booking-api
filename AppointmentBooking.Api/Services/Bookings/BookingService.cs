@@ -370,6 +370,20 @@ namespace AppointmentBooking.Api.Services.Bookings
 
             if (currentUser.Role == UserRole.Admin)
             {
+                // An admin who is also a barber (the salon owner) sees only his own bookings,
+                // like an employee. Bookings of other employees (e.g. the App Store / Google Play
+                // review accounts) no longer appear in his schedule.
+                Employee? ownProfile =
+                    await employeeRepository.GetByUserAccountIdAsync(
+                        currentUser.UserAccountId,
+                        cancellationToken);
+
+                if (ownProfile is not null && ownProfile.IsActive)
+                {
+                    return await GetBookingsForEmployeeAsync(ownProfile.Id, query, cancellationToken);
+                }
+
+                // Admin without an employee profile: all bookings in the salon.
                 PagedResponse<AdminBookingSummaryResponse> adminBookings =
                     await GetAdminBookingsAsync(
                         new GetAdminBookingsQuery
@@ -412,6 +426,15 @@ namespace AppointmentBooking.Api.Services.Bookings
 
             Employee employee = await GetActiveEmployeeAsync(cancellationToken);
 
+            return await GetBookingsForEmployeeAsync(employee.Id, query, cancellationToken);
+        }
+
+        // Bookings of one employee (used for employees and for an admin who is also a barber).
+        private async Task<PagedResponse<EmployeeBookingSummaryResponse>> GetBookingsForEmployeeAsync(
+            long employeeId,
+            GetBookingsQuery query,
+            CancellationToken cancellationToken)
+        {
             BookingSearchCriteria criteria = new()
             {
                 Status = query.Status,
@@ -421,7 +444,7 @@ namespace AppointmentBooking.Api.Services.Bookings
                 PageSize = query.PageSize
             };
 
-            PagedResult<EmployeeBookingListItem> result = await bookingRepository.GetEmployeeBookingsAsync(employee.Id, criteria, cancellationToken);
+            PagedResult<EmployeeBookingListItem> result = await bookingRepository.GetEmployeeBookingsAsync(employeeId, criteria, cancellationToken);
 
             EmployeeBookingSummaryResponse[] items =
                 result.Items
